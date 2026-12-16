@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Catálogo da Faculdade de Magia</title>
+<meta name="claude:search" content="Catálogo interativo de 46 matérias de uma faculdade de magia para RPG, em sete áreas. Cada jogador escolhe o que cursar, marca matérias como cursando ou concluídas e gera um resumo para colar no Discord. Parece um catálogo universitário.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef0ea;--surface:#fbfcf8;--ink:#1d2b33;--mute:#55656d;--line:#cfd6cc;--accent:#1d2b33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c22;--surface:#1e2a32;--ink:#e7ece6;--mute:#9fb0b6;--line:#33434c;--accent:#e7ece6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141c22;--surface:#1e2a32;--ink:#e7ece6;--mute:#9fb0b6;--line:#33434c;--accent:#e7ece6;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Alegreya Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
+header,main,footer{max-width:1180px;margin:0 auto;padding-left:20px;padding-right:20px}
+header{padding-top:28px;padding-bottom:10px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 16px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+input,textarea{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+input{min-width:200px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;padding:5px 11px;border
+    :1.5px solid var(--c);border-radius:99px;background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.prog{font-size:14px;color:var(--mute)}
+.meter{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px;max-width:360px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.area{margin:26px 0 8px}
+.area h2{font-size:26px;padding-left:12px;border-left:8px solid var(--c)}
+.lv{font:700 14px "Alegreya Sans",sans-serif;color:var(--mute);margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.card{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px 10px 10px 4px;padding:8px 10px;cursor:pointer;transition:opacity .2s,background .2s}
+.card b{font-weight:700;display:block}
+.card .d{display:block;font-size:14px;color:var(--mute);margin:2px 0 4px}
+.card .s{display:block;font-size:13px;font-weight:700}
+.card.cur{background:color-mix(in srgb,var(--c) 14%,var(--surface));border-color:var(--c)}
+.card.done{background:color-mix(in srgb,var(--c) 30%,var(--surface))}
+.card.locked{opacity:.55;cursor:not-allowed}
+.card.dim{opacity:.15}
+.card:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+footer{padding-top:26px;padding-bottom:40px}
+footer h2{font-size:26px;margin-bottom:6px}
+textarea{width:100%;min-height:150px;resize:vertical}
+.btn{font:700 15px "Alegreya Sans",sans-serif;padding:8px 16px;border-radius:6px;border:0;background:var(--accent);color:var(--bg);cursor:pointer;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Catálogo da Faculdade de Magia</h1>
+<p class="sub">Aqui você escolhe o que estudar. Toque numa matéria para marcar como cursando, toque de novo para concluída e mais uma vez para limpar. Matérias avançadas só abrem quando os pré-requisitos estão concluídos.</p>
+<div class="bar">
+<input id="nome" placeholder="Nome do personagem" aria-label="Nome do personagem">
+<input type="search" id="q" placeholder="Buscar matéria" aria-label="Buscar matéria">
+</div>
+<div class="chips" id="chips"></div>
+<div class="prog" style="margin-top:12px"><span id="ptxt"></span><div class="meter"><i id="pbar"></i></div></div>
+</header>
+<main id="main"></main>
+<footer>
+<h2>Minha ficha</h2>
+<p class="sub">Copie este resumo e cole no Discord.</p>
+<textarea id="resumo" readonly aria-label="Resumo da ficha"></textarea>
+<div><button class="btn" id="copiar">Copiar resumo</button><button class="btn ghost" id="zerar">Zerar progresso</button> <span id="msg" class="prog"></span></div>
+</footer>
+<script>
+var A={fund:["Fundamentos","#6b7b8c"],arc:["Arcana","#6d52c9"],elem:["Elementos","#d9582b"],div:["Divina","#b58a10"],som:["Sombria","#a3345f"],nat:["Natureza e Criaturas","#3f8f4f"],of:["Ofícios","#b0702f"]};
+var S=[
+["mat","Matemática","fund",[],"Medidas, proporções e cálculo de círculos mágicos."],
+["esc","Língua Comum e Escrita","fund",[],"Ler grimórios e escrever sem errar o feitiço."],
+["his","História do Reino","fund",[],"Guerras, dinastias e magos lendários."],
+["geo","Geografia e Cartografia","fund",[],"Mapas e regiões ricas em mana."],
+["eti","Ética e Leis da Magia","fund",[],"O que é proibido e quem fiscaliza."],
+["ast","Astronomia","fund",[],"Luas, estrelas e quando a mana pesa mais."],
+["ora","Oratória e Diplomacia","fund",[],"Convencer sem lançar nada."],
+["ant","Língua Antiga","fund",["esc"],"O idioma dos primeiros magos."],
+["man","Teoria da Mana","arc",[],"Como a mana flui, acumula e acaba."],
+["med","Meditação e Controle","arc",[],"Dosar a mana sem perder a cabeça."],
+["enc","Encantamento Básico","arc",[],"Dar efeitos simples a objetos."],
+["run","Teoria das Runas","arc",[],"Símbolos, traços e regras de combinação."],
+["def","Escudos e Defesa Mágica","arc",["med"],"Barreiras e dissipação de feitiços."],
+["ilu","Ilusão e Mente","arc",["med"],"Enganar sentidos e proteger a própria cabeça."],
+["inv","Invocação","arc",["enc"],"Chamar seres menores por contrato."],
+["mru","Magia Rúnica","arc",["run","ant"],"Runas ativas em armas, portas e armaduras."],
+["ele","Elementalismo Básico","elem",[],"Faíscas, gotas, poeira e brisa."],
+["fog","Fogo e Calor","elem",["ele"],"Chamas, brasas e calor controlado."],
+["agu","Água e Gelo","elem",["ele"],"Correntes, névoa e geada."],
+["ter","Terra e Pedra","elem",["ele"],"Moldar solo, rocha e metal bruto."],
+["arr","Ar e Raio","elem",["ele"],"Vento, trovão e eletricidade."],
+["soc","Primeiros Socorros","div",[],"Estancar, enfaixar e aguentar até a enfermaria."],
+["teo","Teologia e Rituais","div",[],"Panteões, orações e como um rito funciona."],
+["cur","Cura Mágica","div",["soc"],"Fechar feridas e limpar venenos."],
+["mdi","Magia Divina","div",["teo","cur"],"Bênçãos e milagres."],
+["exo","Exorcismo e Purificação","div",["teo","inv"],"Expulsar o que não é bem-vindo."],
+["ven","Venenos e Toxinas","som",[],"O outro lado da poção."],
+["esp","Espiritismo","som",["med"],"Ouvir quem já partiu."],
+["mal","Maldições e Contramaldições","som",["ilu"],"Tecer e desfazer maldições."],
+["nec","Necromancia","som",["ana","esp"],"Lidar com os mortos e com as consequências."],
+["col","Colheita e Cultivo","nat",[],"Plantar, colher e conservar."],
+["zoo","Zoologia Mágica","nat",[],"O que cada criatura come, teme e morde."],
+["sob","Sobrevivência e Rastreio","nat",[],"Acampar, seguir pegadas e não se perder."],
+["erv","Ervas e Poções","nat",["col"],"Cura, vigor e antídotos."],
+["dom","Domesticação de Criaturas","nat",["zoo"],"Ganhar a confiança de um bicho."],
+["ana","Anatomia Mágica","nat",["zoo","soc"],"Corpo, mana e pontos fracos."],
+["adr","Adestramento","nat",["dom","ana"],"Vínculo e treino para combate e viagem."],
+["fis","Condicionamento Físico","of",[],"Magia cansa, o corpo precisa aguentar."],
+["com","Combate Básico","of",[],"Postura, esquiva e armas de treino."],
+["cul","Culinária Mágica","of",[],"Refeições que dão força extra."],
+["car","Carpintaria e Construção","of",[],"De pontes a barricadas."],
+["esg","Esgrima e Armas","of",["com"],"Lâminas, lanças e estilos de luta."],
+["tat","Táticas de Grupo","of",["com"],"Formação e comando."],
+["alq","Alquimia","of",["mat","col"],"Misturas e destilação."],
+["alv","Alquimia Avançada","of",["alq","erv"],"Elixires raros."],
+["for","Forja e Artefatos","of",["enc","alq"],"Itens encantados duradouros."]
+];
+var M={},st={},areas={},q="";
+S.forEach(function(s){M[s[0]]={id:s[0],n:s[1],a:s[2],p:s[3],d:s[4]}});
+function save(){try{localStorage.setItem("fm-st",JSON.stringify(st));localStorage.setItem("fm-nome",document.getElementById("nome").value)}catch(e){}}
+try{var o=JSON.parse(localStorage.getItem("fm-st"))||{};for(var k in o)if(M[k])st[k]=o[k];document.getElementById("nome").value=localStorage.getItem("fm-nome")||""}catch(e){}
+function ok(m){return m.p.every(function(p){return st[p]==2})}
+function nomes(ids){return ids.map(function(i){return M[i].n}).join(", ")}
+function undo(id){delete st[id];S.forEach(function(s){if(s[3].indexOf(id)>-1&&st[s[0]])undo(s[0])})}
+function match(m){
+ if(Object.keys(areas).length&&!areas[m.a])return false;
+ return !q||(m.n+" "+m.d+" "+A[m.a][0]).toLowerCase().indexOf(q)>-1}
+function card(m){
+ var lock=!ok(m),c=["card"];
+ if(lock)c.push("locked");else if(st[m.id]==2)c.push("done");else if(st[m.id]==1)c.push("cur");
+ if(!match(m))c.push("dim");
+ var t=lock?"Exige: "+nomes(m.p.filter(function(p){return st[p]!=2})):st[m.id]==2?"Concluída":st[m.id]==1?"Cursando":"Disponível";
+ return '<button class="'+c.join(" ")+'" style="--c:'+A[m.a][1]+'" data-id="'+m.id+'"'+(lock?' aria-disabled="true"':'')+'><b>'+m.n+'</b><span class="d">'+m.d+'</span><span class="s">'+t+'</span></button>'}
+function render(){
+ var h="";
+ Object.keys(A).forEach(function(k){
+  var all=S.filter(function(s){return s[2]==k}).map(function(s){return M[s[0]]});
+  h+='<section class="area" style="--c:'+A[k][1]+'"><h2>'+A[k][0]+'</h2>';
+  [["Básicas",0],["Avançadas",1]].forEach(function(l){
+   var L=all.filter(function(m){return (m.p.length>0)==!!l[1]});
+   if(L.length)h+='<div class="lv">'+l[0]+'</div><div class="grid">'+L.map(card).join("")+'</div>'});
+  h+='</section>'});
+ document.getElementById("main").innerHTML=h;
+ var cu=[],dn=[];S.forEach(function(s){if(st[s[0]]==1)cu.push(s[0]);if(st[s[0]]==2)dn.push(s[0])});
+ document.getElementById("ptxt").textContent="Cursando "+cu.length+" · Concluídas "+dn.length+" de "+S.length;
+ document.getElementById("pbar").style.width=(dn.length/S.length*100)+"%";
+ var n=document.getElementById("nome").value.trim()||"Sem nome";
+ document.getElementById("resumo").value="FICHA DE "+n.toUpperCase()+"\nCursando ("+cu.length+"): "+(cu.length?nomes(cu):"nenhuma")+"\nConcluídas ("+dn.length+"): "+(dn.length?nomes(dn):"nenhuma")}
+document.getElementById("main").addEventListener("click",function(e){
+ var t=e.target.closest(".card");if(!t)return;
+ var m=M[t.dataset.id];if(!ok(m))return;
+ var v=st[m.id]||0;
+ if(v==2)undo(m.id);else st[m.id]=v+1;
+ save();render()});
+document.getElementById("q").addEventListener("input",function(e){q=e.target.value.toLowerCase().trim();render()});
+document.getElementById("nome").addEventListener("input",function(){save();render()});
+document.getElementById("chips").innerHTML=Object.keys(A).map(function(k){return '<button class="chip" aria-pressed="false" style="--c:'+A[k][1]+'" data-area="'+k+'">'+A[k][0]+'</button>'}).join("");
+document.getElementById("chips").addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t)return;
+ var k=t.dataset.area;if(areas[k])delete areas[k];else areas[k]=1;
+ t.setAttribute("aria-pressed",!!areas[k]);render()});
+document.getElementById("zerar").addEventListener("click",function(){st={};save();render()});
+document.getElementById("copiar").addEventListener("click",function(){
+ var r=document.getElementById("resumo"),m=document.getElementById("msg");
+ r.select();
+ try{navigator.clipboard.writeText(r.value).then(function(){m.textContent="Copiado."},function(){m.textContent="Selecione o texto e copie."})}catch(e){m.textContent="Selecione o texto e copie."}});
+render();
+</script>
+</body>
+</html>
